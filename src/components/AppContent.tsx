@@ -1,9 +1,11 @@
-import { Box } from "@mui/material";
+import AssessmentIcon from "@mui/icons-material/Assessment";
+import { Box, Button } from "@mui/material";
 import type { Dayjs } from "dayjs";
 import dayjs from "dayjs";
 import isSameOrAfter from "dayjs/plugin/isSameOrAfter";
 import isSameOrBefore from "dayjs/plugin/isSameOrBefore";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useTransactionCalculations } from "../hooks/useTransactionCalculations";
 import { useTransactionEdit } from "../hooks/useTransactionEdit";
 import { useTransactionForm } from "../hooks/useTransactionForm";
@@ -23,7 +25,12 @@ interface DateRange {
     end: Dayjs | null;
 }
 
-const AppContent = () => {
+interface AppContentProps {
+    onNavigateToReport?: () => void;
+}
+
+const AppContent = ({ onNavigateToReport }: AppContentProps) => {
+    const { t } = useTranslation();
     const { createEmptyTransactionItem } = useTransactionForm();
     const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
     const [selectedDate, setSelectedDate] = useState<string | null>(null);
@@ -93,6 +100,13 @@ const AppContent = () => {
                 pb: 3,
             }}
         >
+            {onNavigateToReport && (
+                <Box sx={{ display: "flex", justifyContent: "flex-end", mb: 2 }}>
+                    <Button variant="outlined" startIcon={<AssessmentIcon />} onClick={onNavigateToReport}>
+                        {t("report.title")}
+                    </Button>
+                </Box>
+            )}
             <SummaryCards totalEarnings={totalEarnings} totalSpendings={totalSpendings} balance={balance} />
             <DateSearchBar dateRange={dateRange} onDateChange={setDateRange} />
             <TransactionList

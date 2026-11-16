@@ -47,6 +47,49 @@
     "close": "Isara",
     "cancel": "Kanselahin"
   },
+  "report": {
+    "title": "Ulat",
+    "backToHome": "Bumalik sa Home",
+    "empty": "Walang transaksyon na ipapakita.",
+    "stats": {
+      "balance": "Kabuuang Balanse"
+    },
+    "chart": {
+      "title": "Overview ng Transaksyon",
+      "overTime": "Kita at Gastos sa Paglipas ng Panahon",
+      "topExpenseItems": "Nangungunang Gastos",
+      "topEarningsItems": "Pangunahing Pinagmulan ng Kita",
+      "topExpenseAmounts": "Nangungunang Kabuuang Gastos",
+      "topEarningsAmounts": "Nangungunang Kabuuang Kita",
+      "others": "Iba pa",
+      "totalItems": "Kabuuang Items"
+    },
+    "columns": {
+      "date": "Petsa",
+      "name": "Pangalan",
+      "type": "Uri",
+      "amount": "Halaga",
+      "status": "Katayuan",
+      "actions": "Mga Aksyon",
+      "totalCount": "Kabuuang Bilang",
+      "totalAmount": "Kabuuang Halaga"
+    },
+    "tabs": {
+      "allItems": "Lahat ng Items",
+      "uniqueItems": "Buod ng mga Item"
+    },
+    "unique": {
+      "expenses": "Listahan ng Gastos",
+      "earnings": "Listahan ng Kita"
+    },
+    "filters": {
+      "allYears": "Lahat ng Taon"
+    },
+    "status": {
+      "enabled": "Naka-enable",
+      "disabled": "Naka-disable"
+    }
+  },
   "summary": {
     "balance": "Balanse",
     "earnings": "Kabuuang Kita",

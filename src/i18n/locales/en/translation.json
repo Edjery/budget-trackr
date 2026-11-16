@@ -95,6 +95,49 @@
     "close": "Close",
     "cancel": "Cancel"
   },
+  "report": {
+    "title": "Report",
+    "backToHome": "Back to Home",
+    "empty": "No transactions to display.",
+    "stats": {
+      "balance": "Total Balance"
+    },
+    "chart": {
+      "title": "Transaction Overview",
+      "overTime": "Earnings & Expenses Over Time",
+      "topExpenseItems": "Top Expenses",
+      "topEarningsItems": "Top Source of Earnings",
+      "topExpenseAmounts": "Top Total Expenses",
+      "topEarningsAmounts": "Top Total Earnings",
+      "others": "Others",
+      "totalItems": "Total Items"
+    },
+    "columns": {
+      "date": "Date",
+      "name": "Name",
+      "type": "Type",
+      "amount": "Amount",
+      "status": "Status",
+      "actions": "Actions",
+      "totalCount": "Total Count",
+      "totalAmount": "Total Amount"
+    },
+    "tabs": {
+      "allItems": "All Items",
+      "uniqueItems": "Item Summary"
+    },
+    "unique": {
+      "expenses": "Expenses List",
+      "earnings": "Earnings List"
+    },
+    "filters": {
+      "allYears": "All Years"
+    },
+    "status": {
+      "enabled": "Enabled",
+      "disabled": "Disabled"
+    }
+  },
   "transaction": {
     "details": "Transaction Details",
     "title": "Transaction",
