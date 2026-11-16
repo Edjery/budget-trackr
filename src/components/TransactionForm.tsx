@@ -284,11 +284,10 @@ export const TransactionForm: React.FC<TransactionFormProps> = ({ isSubmitting }
                                                     size="small"
                                                     value={item.name}
                                                     onChange={(e) => {
-                                                        const trimmedValue = e.target.value.trim();
                                                         handleChange({
                                                             target: {
                                                                 name: `items.${index}.name`,
-                                                                value: trimmedValue,
+                                                                value: e.target.value,
                                                             },
                                                         });
                                                     }}
