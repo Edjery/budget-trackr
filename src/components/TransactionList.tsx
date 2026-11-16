@@ -11,6 +11,7 @@ interface TransactionListProps {
     transactions: Transaction[];
     onEditTransaction?: (transaction: Transaction) => void;
     onDeleteTransaction?: (transaction: Transaction) => void;
+    onToggleTransactionEnabled?: (transaction: Transaction) => void;
     onAddTransaction?: (date?: string) => void;
 }
 
@@ -18,6 +19,7 @@ export const TransactionList = ({
     transactions,
     onEditTransaction,
     onDeleteTransaction,
+    onToggleTransactionEnabled,
     onAddTransaction,
 }: TransactionListProps) => {
     const { t } = useTranslation();
@@ -123,6 +125,7 @@ export const TransactionList = ({
                     transaction={{ date: selectedDate } as Transaction}
                     onEdit={onEditTransaction}
                     onDelete={onDeleteTransaction}
+                    onToggleTransactionEnabled={onToggleTransactionEnabled}
                     onAddTransaction={onAddTransaction}
                     transactions={transactions}
                 />

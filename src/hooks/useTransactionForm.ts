@@ -22,7 +22,8 @@ export const useTransactionForm = () => {
     type: 'spendings',
     name: '',
     amount: '',
-    sortOrder
+    sortOrder,
+    enabled: true
   });
 
   const resetFormValues = (currentValues: Partial<FormValues>): FormValues => ({
@@ -44,7 +45,8 @@ export const useTransactionForm = () => {
         type: transaction.type,
         name: transaction.name,
         amount: transaction.amount,
-        sortOrder: transaction.sortOrder || 0
+        sortOrder: transaction.sortOrder || 0,
+        enabled: transaction.enabled
       }]
     };
   };

@@ -15,6 +15,8 @@ export const TransactionCard = ({ date, transactions, onTransactionClick }: Tran
     const { t } = useTranslation();
     const { settings } = useSettings();
     const total = transactions.reduce((sum, t) => {
+        if (t.enabled === false) return sum;
+
         const amount = parseFloat(t.amount);
         return t.type === "earnings" ? sum + amount : sum - amount;
     }, 0);
@@ -51,7 +53,15 @@ export const TransactionCard = ({ date, transactions, onTransactionClick }: Tran
                         .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
                         .slice(0, 3)
                         .map((transaction, index) => (
-                            <Box key={index} sx={{ display: "flex", justifyContent: "space-between", mb: 1 }}>
+                            <Box
+                                key={index}
+                                sx={{
+                                    display: "flex",
+                                    justifyContent: "space-between",
+                                    mb: 1,
+                                    opacity: transaction.enabled === false ? 0.5 : 1,
+                                }}
+                            >
                                 <Typography variant="body2" noWrap sx={{ maxWidth: "70%" }}>
                                     {transaction.name}
                                 </Typography>

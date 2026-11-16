@@ -53,7 +53,8 @@ export const useTransactionOrder = (selectedDate: string) => {
                             name: transaction.name,
                             amount: transaction.amount,
                             type: transaction.type,
-                            sortOrder: index
+                            sortOrder: index,
+                            enabled: transaction.enabled
                         }]
                     }
                 });

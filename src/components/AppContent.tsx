@@ -8,7 +8,7 @@ import { useTransactionCalculations } from "../hooks/useTransactionCalculations"
 import { useTransactionEdit } from "../hooks/useTransactionEdit";
 import { useTransactionForm } from "../hooks/useTransactionForm";
 import { useTransactions } from "../hooks/useTransactions";
-import type { FormValues } from "../types";
+import type { FormValues, Transaction } from "../types";
 import { DateSearchBar } from "./DateSearchBar";
 import DebugView from "./DebugView";
 import { SummaryCards } from "./SummaryCards";
@@ -32,7 +32,8 @@ const AppContent = () => {
         end: null,
     });
 
-    const { transactions, updateTransaction, addTransaction, deleteTransaction } = useTransactions();
+    const { transactions, updateTransaction, addTransaction, deleteTransaction, toggleTransactionEnabled } =
+        useTransactions();
 
     // Filter transactions based on date range if provided
     const filteredTransactions = (() => {
@@ -79,6 +80,11 @@ const AppContent = () => {
         setIsAddDialogOpen(false);
     };
 
+    const handleToggleTransactionEnabled = (transaction: Transaction) => {
+        const isEnabled = transaction.enabled !== false;
+        toggleTransactionEnabled.mutate({ id: transaction.id, enabled: !isEnabled });
+    };
+
     return (
         <Box
             sx={{
@@ -93,6 +99,7 @@ const AppContent = () => {
                 transactions={filteredTransactions}
                 onEditTransaction={handleEditTransaction}
                 onDeleteTransaction={handleDeleteTransaction}
+                onToggleTransactionEnabled={handleToggleTransactionEnabled}
                 onAddTransaction={handleOpenAddDialog}
             />
             <TransactionFormDialog
@@ -121,6 +128,7 @@ const AppContent = () => {
                                       name: "",
                                       amount: "",
                                       sortOrder: 0, // Default sort order for new items
+                                      enabled: true,
                                   },
                               ],
                           }

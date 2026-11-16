@@ -19,6 +19,8 @@ interface TransactionCalculations extends TransactionTotals {
 const calculateTotals = (transactions: Transaction[]): TransactionTotals => {
   return transactions.reduce(
     (acc, transaction) => {
+      if (transaction.enabled === false) return acc;
+
       const amount = parseFloat(transaction.amount || '0');
       if (transaction.type === 'earnings') {
         acc.totalEarnings += amount;

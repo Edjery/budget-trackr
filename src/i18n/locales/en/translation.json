@@ -69,6 +69,8 @@
       "cancel": "Cancel",
       "edit": "Edit",
       "delete": "Delete",
+      "enable": "Enable",
+      "disable": "Disable",
       "close": "Close"
     }
   },

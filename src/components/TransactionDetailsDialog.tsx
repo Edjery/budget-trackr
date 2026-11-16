@@ -39,6 +39,7 @@ interface TransactionDetailsDialogProps {
     transaction: Transaction | null;
     onEdit?: (transaction: Transaction) => void;
     onDelete?: (transaction: Transaction) => void;
+    onToggleTransactionEnabled?: (transaction: Transaction) => void;
     onAddTransaction?: (date: string) => void;
     transactions: Transaction[];
 }
@@ -49,6 +50,7 @@ export const TransactionDetailsDialog = ({
     transaction: selectedTransaction,
     onEdit,
     onDelete,
+    onToggleTransactionEnabled,
     onAddTransaction,
     transactions,
 }: TransactionDetailsDialogProps) => {
@@ -225,6 +227,9 @@ export const TransactionDetailsDialog = ({
                                                 transaction={transaction}
                                                 onEdit={onEdit || (() => {})}
                                                 onDelete={handleDeleteClick}
+                                                onToggleTransactionEnabled={
+                                                    onToggleTransactionEnabled || (() => {})
+                                                }
                                             />
                                         ))}
                                     </SortableContext>
@@ -240,6 +245,8 @@ export const TransactionDetailsDialog = ({
                         {t("transaction.totalForDay")}:{" "}
                         {(() => {
                             const total = selectedDateTransactions.reduce((sum, t) => {
+                                if (t.enabled === false) return sum;
+
                                 const amount = parseFloat(t.amount) || 0;
                                 return t.type === "earnings" ? sum + amount : sum - amount;
                             }, 0);

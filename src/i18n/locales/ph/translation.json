@@ -90,6 +90,8 @@
       "cancel": "Kanselahin",
       "edit": "I-edit",
       "delete": "Burahin",
+      "enable": "I-enable",
+      "disable": "I-disable",
       "close": "Close"
     }
   },

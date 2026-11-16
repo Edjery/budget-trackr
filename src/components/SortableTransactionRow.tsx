@@ -1,9 +1,13 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import BlockIcon from "@mui/icons-material/Block";
+import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import DeleteIcon from "@mui/icons-material/Delete";
 import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
 import EditIcon from "@mui/icons-material/Edit";
-import { IconButton, TableCell, TableRow } from "@mui/material";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
+import { IconButton, ListItemIcon, ListItemText, Menu, MenuItem, TableCell, TableRow } from "@mui/material";
+import { useState } from "react";
 import { useAppSettings } from "../hooks/useAppSettings";
 import { useTranslation } from "react-i18next";
 import type { Transaction } from "../types";
@@ -13,11 +17,20 @@ interface SortableTransactionRowProps {
     transaction: Transaction;
     onEdit: (transaction: Transaction) => void;
     onDelete: (transaction: Transaction, e: React.MouseEvent) => void;
+    onToggleTransactionEnabled: (transaction: Transaction) => void;
 }
 
-export const SortableTransactionRow = ({ transaction, onEdit, onDelete }: SortableTransactionRowProps) => {
+export const SortableTransactionRow = ({
+    transaction,
+    onEdit,
+    onDelete,
+    onToggleTransactionEnabled,
+}: SortableTransactionRowProps) => {
     const { t } = useTranslation();
     const { settings } = useAppSettings();
+    const [actionsAnchorEl, setActionsAnchorEl] = useState<HTMLElement | null>(null);
+    const actionsOpen = Boolean(actionsAnchorEl);
+    const isTransactionEnabled = transaction.enabled !== false;
     const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
         id: transaction.id,
         transition: {
@@ -37,6 +50,31 @@ export const SortableTransactionRow = ({ transaction, onEdit, onDelete }: Sortab
         },
     };
 
+    const handleActionsClick = (event: React.MouseEvent<HTMLElement>) => {
+        event.stopPropagation();
+        setActionsAnchorEl(event.currentTarget);
+    };
+
+    const handleActionsClose = () => {
+        setActionsAnchorEl(null);
+    };
+
+    const handleEditClick = () => {
+        handleActionsClose();
+        onEdit(transaction);
+    };
+
+    const handleDeleteClick = (event: React.MouseEvent<HTMLElement>) => {
+        event.stopPropagation();
+        handleActionsClose();
+        onDelete(transaction, event);
+    };
+
+    const handleToggleEnabledClick = () => {
+        handleActionsClose();
+        onToggleTransactionEnabled(transaction);
+    };
+
     const style = {
         transform: CSS.Transform.toString(transform),
         transition,
@@ -48,8 +86,11 @@ export const SortableTransactionRow = ({ transaction, onEdit, onDelete }: Sortab
     return (
         <TableRow
             ref={setNodeRef}
+            aria-disabled={!isTransactionEnabled}
             style={style}
             sx={{
+                opacity: isTransactionEnabled ? 1 : 0.7,
+                backgroundColor: isTransactionEnabled ? "transparent" : "action.disabledBackground",
                 "&:hover": {
                     backgroundColor: "action.hover",
                 },
@@ -85,7 +126,7 @@ export const SortableTransactionRow = ({ transaction, onEdit, onDelete }: Sortab
             >
                 <DragIndicatorIcon
                     sx={{
-                        color: "action.active",
+                        color: isTransactionEnabled ? "action.active" : "action.disabled",
                         opacity: 0.7,
                         "&:hover": {
                             opacity: 1,
@@ -93,30 +134,76 @@ export const SortableTransactionRow = ({ transaction, onEdit, onDelete }: Sortab
                     }}
                 />
             </TableCell>
-            <TableCell>{transaction.name}</TableCell>
+            <TableCell
+                sx={{
+                    color: isTransactionEnabled ? "text.primary" : "text.disabled",
+                    textDecoration: isTransactionEnabled ? "none" : "line-through",
+                }}
+            >
+                {transaction.name}
+            </TableCell>
             <TableCell
                 align="right"
                 sx={{
-                    color: transaction.type === "earnings" ? "success.main" : "error.main",
+                    color: isTransactionEnabled
+                        ? transaction.type === "earnings"
+                            ? "success.main"
+                            : "error.main"
+                        : "text.disabled",
                 }}
             >
                 {formatCurrency(parseFloat(transaction.amount), settings?.currency.code)}
             </TableCell>
-            <TableCell>{t(`transaction.${transaction.type}`)}</TableCell>
+            <TableCell sx={{ color: isTransactionEnabled ? "text.primary" : "text.disabled" }}>
+                {t(`transaction.${transaction.type}`)}
+            </TableCell>
             <TableCell align="right">
                 <IconButton
                     size="small"
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        onEdit(transaction);
-                    }}
-                    color="primary"
+                    aria-label={t("common.actionsLabel")}
+                    aria-controls={actionsOpen ? `transaction-actions-${transaction.id}` : undefined}
+                    aria-haspopup="true"
+                    aria-expanded={actionsOpen ? "true" : undefined}
+                    onClick={handleActionsClick}
                 >
-                    <EditIcon fontSize="small" />
+                    <MoreVertIcon fontSize="small" />
                 </IconButton>
-                <IconButton size="small" onClick={(e) => onDelete(transaction, e)} color="error">
-                    <DeleteIcon fontSize="small" />
-                </IconButton>
+                <Menu
+                    id={`transaction-actions-${transaction.id}`}
+                    anchorEl={actionsAnchorEl}
+                    open={actionsOpen}
+                    onClose={handleActionsClose}
+                    anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+                    transformOrigin={{ vertical: "top", horizontal: "right" }}
+                >
+                    <MenuItem onClick={handleEditClick}>
+                        <ListItemIcon>
+                            <EditIcon fontSize="small" />
+                        </ListItemIcon>
+                        <ListItemText>{t("common.actions.edit")}</ListItemText>
+                    </MenuItem>
+                    <MenuItem
+                        onClick={handleToggleEnabledClick}
+                        sx={isTransactionEnabled ? undefined : { color: "success.main" }}
+                    >
+                        <ListItemIcon sx={{ color: "inherit" }}>
+                            {isTransactionEnabled ? (
+                                <BlockIcon fontSize="small" />
+                            ) : (
+                                <CheckCircleOutlineIcon fontSize="small" />
+                            )}
+                        </ListItemIcon>
+                        <ListItemText>
+                            {isTransactionEnabled ? t("common.actions.disable") : t("common.actions.enable")}
+                        </ListItemText>
+                    </MenuItem>
+                    <MenuItem onClick={handleDeleteClick} sx={{ color: "error.main" }}>
+                        <ListItemIcon sx={{ color: "inherit" }}>
+                            <DeleteIcon fontSize="small" />
+                        </ListItemIcon>
+                        <ListItemText>{t("common.actions.delete")}</ListItemText>
+                    </MenuItem>
+                </Menu>
             </TableCell>
         </TableRow>
     );

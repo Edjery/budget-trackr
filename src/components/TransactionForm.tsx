@@ -120,6 +120,7 @@ export const TransactionForm: React.FC<TransactionFormProps> = ({ isSubmitting }
             amount: "",
             sortOrder:
                 values.items.length > 0 ? Math.max(...values.items.map((item) => item.sortOrder || 0), 0) + 1 : 0,
+            enabled: true,
         };
         setFieldValue("items", [...values.items, newItem]);
     };

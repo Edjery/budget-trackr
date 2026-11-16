@@ -13,6 +13,7 @@ export interface TransactionItem {
   name: string;
   amount: string;
   sortOrder: number;
+  enabled?: boolean;
 }
 
 export interface Transaction extends TransactionItem {
