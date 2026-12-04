@@ -7,12 +7,23 @@ import {
     DialogContent,
     DialogTitle,
     MenuItem,
+    Typography,
+    IconButton,
+    Tooltip,
+    Alert,
+    Snackbar,
 } from "@mui/material";
 import { Form, Formik, type FormikHelpers } from "formik";
-import { useCallback, useState } from "react";
+import { useCallback, useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import * as Yup from "yup";
 import { useAppSettings } from "../../hooks/useAppSettings";
+import BackupIcon from "@mui/icons-material/Backup";
+import CloudIcon from "@mui/icons-material/CloudUpload";
+import KeyIcon from "@mui/icons-material/VpnKey";
+import ContentCopyIcon from "@mui/icons-material/ContentCopy";
+import DataManagementDialog from "../DataManagementDialog";
+import CloudSaveDialog from "../CloudSaveDialog";
 import type { ThemeMode } from "../../types/userSettings";
 import { CURRENCIES } from "../../utils/currencyUtils";
 import { FormikSelect } from "../form/FormikSelect";
@@ -33,6 +44,29 @@ export const SettingsDialog = ({ open, onClose }: SettingsDialogProps) => {
     const { settings, updateSettings } = useAppSettings();
     const [openApply, setOpenApply] = useState(false);
     const [stayOpen, setStayOpen] = useState(false);
+    const [dataMgmtOpen, setDataMgmtOpen] = useState(false);
+    const [cloudSaveOpen, setCloudSaveOpen] = useState(false);
+    const [lastAccessKey, setLastAccessKey] = useState<string | null>(null);
+    const [copyFeedback, setCopyFeedback] = useState<{ message: string; severity: "success" | "error" } | null>(null);
+
+    const updateLastKey = useCallback(() => {
+        setLastAccessKey(localStorage.getItem("lastAccessKey"));
+    }, []);
+
+    useEffect(() => {
+        if (open) updateLastKey();
+    }, [open, updateLastKey]);
+
+    const handleCopyKey = async () => {
+        if (!lastAccessKey) return;
+
+        try {
+            await navigator.clipboard.writeText(lastAccessKey);
+            setCopyFeedback({ message: "Key copied", severity: "success" });
+        } catch {
+            setCopyFeedback({ message: "Failed to copy key", severity: "error" });
+        }
+    };
 
     const getInitialValues = useCallback(
         (): SettingsFormValues => ({
@@ -115,6 +149,46 @@ export const SettingsDialog = ({ open, onClose }: SettingsDialogProps) => {
                                         <MenuItem value="en">{t("languages.en")}</MenuItem>
                                         <MenuItem value="ph">{t("languages.ph")}</MenuItem>
                                     </FormikSelect>
+
+                                    {/* Data Management */}
+                                    <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
+                                        <Typography variant="subtitle2" color="text.secondary">
+                                            Data
+                                        </Typography>
+                                        <Box sx={{ display: "flex", gap: 2 }}>
+                                            <Button
+                                                variant="outlined"
+                                                fullWidth
+                                                startIcon={<BackupIcon />}
+                                                onClick={() => setDataMgmtOpen(true)}
+                                                sx={{ textTransform: "none", py: 1.2 }}
+                                            >
+                                                Data Management
+                                            </Button>
+                                            <Button
+                                                variant="contained"
+                                                fullWidth
+                                                startIcon={<CloudIcon />}
+                                                onClick={() => setCloudSaveOpen(true)}
+                                                sx={{ textTransform: "none", py: 1.2 }}
+                                            >
+                                                Cloud Save
+                                            </Button>
+                                        </Box>
+                                        {lastAccessKey && (
+                                            <Box sx={{ p: 1.5, bgcolor: "action.hover", borderRadius: 1, display: "flex", alignItems: "center", gap: 1 }}>
+                                                <KeyIcon fontSize="small" color="primary" />
+                                                <Typography variant="caption" sx={{ wordBreak: "break-all", flex: 1 }}>
+                                                    Last Access Key: {lastAccessKey}
+                                                </Typography>
+                                                <Tooltip title="Copy Key">
+                                                    <IconButton size="small" onClick={handleCopyKey}>
+                                                        <ContentCopyIcon fontSize="small" />
+                                                    </IconButton>
+                                                </Tooltip>
+                                            </Box>
+                                        )}
+                                    </Box>
                                 </Box>
                             </DialogContent>
                             <DialogActions>
@@ -154,6 +228,8 @@ export const SettingsDialog = ({ open, onClose }: SettingsDialogProps) => {
                                 </Button>
                             </DialogActions>
                         </Form>
+                        <DataManagementDialog open={dataMgmtOpen} onClose={() => setDataMgmtOpen(false)} />
+                        <CloudSaveDialog open={cloudSaveOpen} onClose={() => setCloudSaveOpen(false)} />
                         <Dialog open={openApply} onClose={() => setOpenApply(false)} maxWidth="xs" fullWidth>
                             <DialogTitle>{t("settings.applyConfirmTitle")}</DialogTitle>
                             <DialogContent>
@@ -177,6 +253,23 @@ export const SettingsDialog = ({ open, onClose }: SettingsDialogProps) => {
                     </>
                 )}
             </Formik>
+            <Snackbar
+                open={copyFeedback !== null}
+                autoHideDuration={3000}
+                onClose={() => setCopyFeedback(null)}
+                anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+            >
+                {copyFeedback ? (
+                    <Alert
+                        onClose={() => setCopyFeedback(null)}
+                        severity={copyFeedback.severity}
+                        variant="filled"
+                        sx={{ width: "100%" }}
+                    >
+                        {copyFeedback.message}
+                    </Alert>
+                ) : undefined}
+            </Snackbar>
         </Dialog>
     );
 };
