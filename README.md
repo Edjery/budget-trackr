@@ -1,69 +1,51 @@
-# React + TypeScript + Vite
+# Budget Trackr
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A personal budget and transaction tracking web app. Track earnings and spending, view summaries, filter by date range, generate reports, and back up/restore your data locally or to the cloud.
 
-Currently, two official plugins are available:
+## Tech Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- React 19 + TypeScript + Vite
+- MUI (Material UI) for the UI
+- Formik + Yup for forms/validation
+- TanStack React Query for state/data management
+- dayjs for dates
+- i18next for localization (English, Filipino)
+- Express + MongoDB for the optional cloud save backend
 
-## Expanding the ESLint configuration
+## Features
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- Add, edit, delete, enable/disable, and reorder transactions (earnings/spendings)
+- Summary cards: total earnings, total expenses, balance
+- Date range filtering
+- Reports page
+- Settings: theme, currency, language, font size, compact mode
+- Data management: export/import JSON backups
+- Cloud save: upload/load data via a secure access key (no accounts)
 
-```js
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Getting Started
 
-      // Remove tseslint.configs.recommended and replace with this
-      ...tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      ...tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      ...tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Open http://localhost:5173
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Cloud Save (optional)
 
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+1. Copy `.env.example` to `.env` and set `MONGODB_URI`.
+2. Run the backend: `npm run server`
+3. Run the frontend: `npm run dev` (or both: `npm run devall`)
+
+The cloud save API runs on `http://localhost:3001` by default.
+
+## Scripts
+
+- `npm run dev` - start Vite dev server
+- `npm run build` - type-check and build
+- `npm run lint` - lint
+- `npm run preview` - preview production build
+- `npm run server` - start cloud save backend
+- `npm run devall` - run frontend + backend together
+EOF
+echo done
